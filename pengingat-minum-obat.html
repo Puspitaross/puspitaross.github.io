@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SehatTepat — Pengingat Minum Obat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237cc6b4'/%3E%3Cpath d='M18 26h28c0 9-6 15-14 15s-14-6-14-15z' fill='white'/%3E%3Crect x='29' y='41' width='6' height='9' fill='white'/%3E%3Crect x='22' y='50' width='20' height='4' rx='2' fill='white'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint:#7cc6b4; --mint-d:#4fa792; --mint-l:#e6f5f1;
+    --pink:#f7c8d0; --pink-l:#fdf0f2;
+    --lav:#cfc6ef; --lav-l:#f2effb;
+    --peach:#fbd9b8; --peach-l:#fff5ec;
+    --sky:#bfe0f5; --sky-l:#eef7fd;
+    --text:#3d4a55; --muted:#7b8893; --bg:#fbfdfc; --card:#ffffff;
+    --shadow:0 8px 24px rgba(79,167,146,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Nunito',system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+  /* Navbar */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid #eef3f1}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;color:var(--mint-d)}
+  .brand small{display:block;font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.5px}
+  .menu{display:flex;gap:22px;font-weight:600;font-size:.95rem}
+  .menu a{color:var(--muted);transition:.2s}
+  .menu a:hover{color:var(--mint-d)}
+  @media(max-width:720px){.menu{display:none}}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,var(--mint-l),var(--lav-l) 55%,var(--pink-l));padding:70px 0 80px;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+  .hero h1{font-size:2.6rem;line-height:1.2;font-weight:800;margin-bottom:16px}
+  .hero h1 span{color:var(--mint-d)}
+  .hero p{color:var(--muted);font-size:1.1rem;margin-bottom:26px;max-width:520px}
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;font-weight:700;border:none;cursor:pointer;font-family:inherit;font-size:1rem;transition:.2s}
+  .btn-primary{background:var(--mint-d);color:#fff;box-shadow:0 6px 16px rgba(79,167,146,.35)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{background:#fff;color:var(--mint-d);margin-left:10px}
+  .hero-logo{display:flex;justify-content:center}
+  .hero-logo svg{width:100%;max-width:330px;filter:drop-shadow(0 18px 30px rgba(79,167,146,.25))}
+  @media(max-width:820px){.hero .wrap{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.hero h1{font-size:2rem}.hero-logo svg{max-width:220px}}
+
+  section{padding:70px 0}
+  .title{text-align:center;margin-bottom:40px}
+  .title .tag{display:inline-block;background:var(--mint-l);color:var(--mint-d);font-weight:700;font-size:.8rem;padding:4px 14px;border-radius:999px;margin-bottom:10px;letter-spacing:.5px}
+  .title h2{font-size:2rem;font-weight:800}
+  .title p{color:var(--muted);max-width:620px;margin:8px auto 0}
+
+  /* Aturan */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .rule{background:var(--card);border-radius:20px;padding:24px;box-shadow:var(--shadow);border-top:5px solid var(--c)}
+  .rule .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;background:var(--cl);margin-bottom:14px}
+  .rule h3{font-size:1.1rem;margin-bottom:6px}
+  .rule p{color:var(--muted);font-size:.95rem}
+
+  /* Tabel jadwal */
+  .schedule{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;margin-top:34px}
+  .schedule table{width:100%;border-collapse:collapse}
+  .schedule th{background:var(--mint);color:#fff;padding:14px;text-align:left;font-size:.95rem}
+  .schedule td{padding:14px;border-bottom:1px solid #f0f4f3;font-size:.95rem}
+  .schedule tr:nth-child(even) td{background:#fafdfc}
+  .pill{display:inline-block;background:var(--lav-l);color:#6a5bb5;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700;margin:2px}
+
+  /* Obat */
+  #obat{background:linear-gradient(180deg,#fff,var(--sky-l))}
+  .search{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+  .search input{width:min(420px,100%);padding:12px 18px;border-radius:999px;border:2px solid var(--mint-l);font-family:inherit;font-size:1rem;outline:none}
+  .search input:focus{border-color:var(--mint)}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+  .chip{padding:7px 16px;border-radius:999px;background:#fff;border:2px solid var(--mint-l);cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted);font-family:inherit}
+  .chip.active{background:var(--mint);border-color:var(--mint);color:#fff}
+  .drugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .drug{background:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:.2s}
+  .drug:hover{transform:translateY(-4px)}
+  .drug-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .drug-ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;flex-shrink:0}
+  .drug h3{font-size:1.1rem;line-height:1.2}
+  .drug .cat{font-size:.78rem;color:var(--muted);font-weight:700}
+  .drug .label{font-weight:800;font-size:.8rem;color:var(--mint-d);margin-top:10px;text-transform:uppercase;letter-spacing:.5px}
+  .drug p{font-size:.93rem;color:var(--text)}
+  .drug ul{padding-left:18px;font-size:.93rem}
+  .drug .warn{background:var(--peach-l);border-left:4px solid var(--peach);padding:8px 12px;border-radius:8px;font-size:.85rem;margin-top:12px;color:#8a5a2b}
+  .drug .add{margin-top:auto;padding-top:14px}
+  .drug .add button{width:100%;padding:10px;border-radius:12px;border:2px dashed var(--mint);background:var(--mint-l);color:var(--mint-d);font-weight:700;cursor:pointer;font-family:inherit}
+  .drug .add button:hover{background:var(--mint);color:#fff;border-style:solid}
+  .empty{text-align:center;color:var(--muted);grid-column:1/-1;padding:30px}
+
+  /* Pengingat */
+  .rem-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:24px}
+  @media(max-width:820px){.rem-grid{grid-template-columns:1fr}}
+  .panel{background:#fff;border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+  .panel h3{margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .clock{background:linear-gradient(135deg,var(--mint),var(--mint-d));color:#fff;border-radius:16px;padding:18px;text-align:center;margin-bottom:20px}
+  .clock .time{font-size:2.2rem;font-weight:800;letter-spacing:2px}
+  .clock .date{font-size:.9rem;opacity:.9}
+  label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
+  input[type=text],input[type=time],select{width:100%;padding:11px 14px;border-radius:12px;border:2px solid #e8efed;font-family:inherit;font-size:.95rem;outline:none;background:#fff}
+  input:focus,select:focus{border-color:var(--mint)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .panel .btn{width:100%;margin-top:18px}
+  .rem-list{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto}
+  .rem{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:var(--lav-l);border:2px solid transparent}
+  .rem.done{background:#f1f5f4;opacity:.65}
+  .rem.done .rname{text-decoration:line-through}
+  .rem.due{border-color:var(--pink);background:var(--pink-l);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(247,200,208,.5)}}
+  .rtime{background:#fff;border-radius:10px;padding:6px 10px;font-weight:800;color:#6a5bb5;min-width:64px;text-align:center}
+  .rinfo{flex:1}
+  .rname{font-weight:800}
+  .rmeta{font-size:.82rem;color:var(--muted)}
+  .rem button{border:none;background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:1rem}
+  .rem button:hover{background:var(--mint-l)}
+  .note{font-size:.82rem;color:var(--muted);margin-top:12px}
+  .progress{height:10px;background:#eef3f1;border-radius:999px;overflow:hidden;margin:6px 0 16px}
+  .progress div{height:100%;background:linear-gradient(90deg,var(--mint),var(--lav));width:0;transition:.4s}
+
+  /* Toast */
+  .toast{position:fixed;bottom:24px;right:24px;background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 12px 32px rgba(0,0,0,.15);border-left:6px solid var(--mint);display:none;max-width:340px;z-index:100}
+  .toast.show{display:block;animation:slide .3s}
+  @keyframes slide{from{transform:translateY(30px);opacity:0}}
+  .toast b{display:block;margin-bottom:4px}
+
+  /* Tips & disclaimer */
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .tip{background:var(--peach-l);padding:20px;border-radius:18px}
+  .tip:nth-child(2){background:var(--sky-l)}.tip:nth-child(3){background:var(--pink-l)}.tip:nth-child(4){background:var(--lav-l)}
+  .tip b{display:block;margin-bottom:4px}
+  .tip p{font-size:.92rem;color:var(--muted)}
+  .disclaimer{background:#fff8e8;border:2px dashed #f3d48c;border-radius:18px;padding:20px 24px;margin-top:34px;font-size:.92rem;color:#7a6326}
+
+  footer{background:#3d4a55;color:#d8e2e0;padding:34px 0;text-align:center;font-size:.9rem}
+  footer .brand{justify-content:center;color:#fff;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- Logo farmasi (Bowl of Hygieia) dipakai ulang -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="logo" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="56" fill="#e6f5f1" stroke="#7cc6b4" stroke-width="4"/>
+      <!-- tangkai & alas -->
+      <rect x="55" y="66" width="10" height="22" rx="3" fill="#4fa792"/>
+      <rect x="40" y="86" width="40" height="8" rx="4" fill="#4fa792"/>
+      <!-- mangkuk -->
+      <path d="M30 46 h60 c0 14 -13 24 -30 24 s-30 -10 -30 -24z" fill="#7cc6b4"/>
+      <ellipse cx="60" cy="46" rx="30" ry="5" fill="#a9ddd0"/>
+      <!-- ular -->
+      <path d="M60 86 C 78 78, 44 70, 62 60 C 78 52, 46 44, 60 34 C 66 30, 70 26, 70 22"
+            fill="none" stroke="#f2a7b5" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="71" cy="20" r="5" fill="#f2a7b5"/>
+      <circle cx="72.5" cy="19" r="1.2" fill="#3d4a55"/>
+      <!-- palang hijau kecil -->
+      <rect x="86" y="18" width="16" height="5" rx="2" fill="#4fa792"/>
+      <rect x="91.5" y="12.5" width="5" height="16" rx="2" fill="#4fa792"/>
+    </symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="brand">
+      <svg width="42" height="42"><use href="#logo"/></svg>
+      <div>SehatTepat<small>APOTEK SAHABAT KELUARGA</small></div>
+    </a>
+    <div class="menu">
+      <a href="#aturan">Aturan Minum</a>
+      <a href="#obat">Kasiat Obat</a>
+      <a href="#pengingat">Pengingat</a>
+      <a href="#tips">Tips</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Minum obat <span>tepat waktu</span>, sembuh lebih cepat 💊</h1>
+      <p>Pelajari aturan minum obat yang benar, kenali kasiat setiap obat, dan pasang pengingat agar tidak ada dosis yang terlewat.</p>
+      <a href="#pengingat" class="btn btn-primary">Buat Pengingat</a>
+      <a href="#obat" class="btn btn-ghost">Lihat Daftar Obat</a>
+    </div>
+    <div class="hero-logo">
+      <svg viewBox="0 0 120 120"><use href="#logo"/></svg>
+    </div>
+  </div>
+</header>
+
+<!-- ATURAN -->
+<section id="aturan">
+  <div class="wrap">
+    <div class="title">
+      <span class="tag">PANDUAN DASAR</span>
+      <h2>Aturan Minum Obat yang Benar</h2>
+      <p>Arti aturan pakai pada label obat sering disalahpahami. Berikut penjelasannya.</p>
+    </div>
+    <div class="rules">
+      <div class="rule" style="--c:var(--mint);--cl:var(--mint-l)"><div class="ico">🍽️</div><h3>Sebelum Makan</h3><p>Diminum saat perut kosong, sekitar 30–60 menit sebelum makan. Contoh: obat maag golongan omeprazole.</p></div>
+      <div class="rule" style="--c:var(--pink);--cl:var(--pink-l)"><div class="ico">🥗</div><h3>Sesudah Makan</h3><p>Diminum sekitar 15–30 menit setelah makan untuk mengurangi iritasi lambung. Contoh: ibuprofen, asam mefenamat.</p></div>
+      <div class="rule" style="--c:var(--lav);--cl:var(--lav-l)"><div class="ico">⏰</div><h3>3x Sehari = Tiap 8 Jam</h3><p>Bukan pagi–siang–malam sembarangan. Bagi rata 24 jam, misalnya pukul 06.00, 14.00, dan 22.00.</p></div>
+      <div class="rule" style="--c:var(--peach);--cl:var(--peach-l)"><div class="ico">💧</div><h3>Minum dengan Air Putih</h3><p>Hindari teh, kopi, susu, atau jus kecuali dianjurkan, karena bisa mengganggu penyerapan obat.</p></div>
+      <div class="rule" style="--c:var(--sky);--cl:var(--sky-l)"><div class="ico">✅</div><h3>Antibiotik Harus Habis</h3><p>Walau sudah merasa sembuh, antibiotik wajib dihabiskan sesuai resep agar bakteri tidak menjadi kebal.</p></div>
+      <div class="rule" style="--c:var(--mint);--cl:var(--mint-l)"><div class="ico">⚠️</div><h3>Lupa Minum Obat?</h3><p>Segera minum jika jadwal berikutnya masih jauh. Jika sudah dekat, lewati saja. Jangan menggandakan dosis.</p></div>
+    </div>
+
+    <div class="schedule">
+      <table>
+        <thead><tr><th>Aturan Pakai</th><th>Jarak Waktu</th><th>Contoh Jadwal</th></tr></thead>
+        <tbody>
+          <tr><td><b>1x sehari</b></td><td>Tiap 24 jam</td><td><span class="pill">07.00</span></td></tr>
+          <tr><td><b>2x sehari</b></td><td>Tiap 12 jam</td><td><span class="pill">07.00</span><span class="pill">19.00</span></td></tr>
+          <tr><td><b>3x sehari</b></td><td>Tiap 8 jam</td><td><span class="pill">06.00</span><span class="pill">14.00</span><span class="pill">22.00</span></td></tr>
+          <tr><td><b>4x sehari</b></td><td>Tiap 6 jam</td><td><span class="pill">06.00</span><span class="pill">12.00</span><span class="pill">18.00</span><span class="pill">24.00</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- OBAT -->
+<section id="obat">
+  <div class="wrap">
+    <div class="title">
+      <span class="tag">ENSIKLOPEDIA MINI</span>
+      <h2>Kasiat & Aturan Tiap Obat</h2>
+      <p>Obat-obat yang umum ditemui di rumah. Klik "Tambah ke Pengingat" untuk langsung membuat jadwal.</p>
+    </div>
+    <div class="search"><input id="q" type="text" placeholder="🔍  Cari nama obat atau keluhan (mis. demam, maag)..."></div>
+    <div class="chips" id="chips"></div>
+    <div class="drugs" id="drugs"></div>
+  </div>
+</section>
+
+<!-- PENGINGAT -->
+<section id="pengingat">
+  <div class="wrap">
+    <div class="title">
+      <span class="tag">FITUR PENGINGAT</span>
+      <h2>Jadwal Minum Obatku</h2>
+      <p>Tambahkan jadwal, dan website ini akan berbunyi serta menampilkan notifikasi saat waktunya tiba (selama halaman tetap terbuka).</p>
+    </div>
+    <div class="rem-grid">
+      <div class="panel">
+        <div class="clock"><div class="time" id="clock">00:00:00</div><div class="date" id="date"></div></div>
+        <h3>➕ Tambah Pengingat</h3>
+        <label for="fName">Nama Obat</label>
+        <input type="text" id="fName" list="drugNames" placeholder="mis. Paracetamol">
+        <datalist id="drugNames"></datalist>
+        <div class="row">
+          <div><label for="fFreq">Aturan Pakai</label>
+            <select id="fFreq">
+              <option value="1">1x sehari</option><option value="2">2x sehari</option>
+              <option value="3" selected>3x sehari</option><option value="4">4x sehari</option>
+            </select></div>
+          <div><label for="fStart">Jam Pertama</label><input type="time" id="fStart" value="06:00"></div>
+        </div>
+        <label for="fMeal">Waktu Minum</label>
+        <select id="fMeal">
+          <option>Sesudah makan</option><option>Sebelum makan</option><option>Bersama makan</option><option>Sebelum tidur</option><option>Bebas</option>
+        </select>
+        <button class="btn btn-primary" id="addBtn">Simpan Pengingat</button>
+        <p class="note">🔔 Izinkan notifikasi browser agar pengingat muncul walau Anda sedang di tab lain.</p>
+      </div>
+
+      <div class="panel">
+        <h3>📋 Jadwal Hari Ini</h3>
+        <div style="display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted)"><span>Progres hari ini</span><span id="progTxt">0/0</span></div>
+        <div class="progress"><div id="progBar"></div></div>
+        <div class="rem-list" id="remList"></div>
+        <button class="btn btn-ghost" id="clearBtn" style="margin:14px 0 0;width:auto;font-size:.85rem;padding:8px 16px;border:2px solid var(--mint-l)">Hapus semua jadwal</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section id="tips" style="padding-top:20px">
+  <div class="wrap">
+    <div class="title"><span class="tag">TIPS SEHAT</span><h2>Cara Menyimpan & Menggunakan Obat</h2></div>
+    <div class="tips">
+      <div class="tip"><b>🌡️ Simpan di tempat sejuk</b><p>Jauhkan dari sinar matahari langsung dan tempat lembap seperti kamar mandi.</p></div>
+      <div class="tip"><b>👶 Jauhkan dari anak</b><p>Simpan obat di lemari tinggi atau terkunci agar tidak tertelan anak-anak.</p></div>
+      <div class="tip"><b>📅 Cek tanggal kedaluwarsa</b><p>Buang obat yang sudah kedaluwarsa atau berubah warna, bau, dan bentuk.</p></div>
+      <div class="tip"><b>🗣️ Tanya apoteker</b><p>Jangan ragu bertanya tentang efek samping dan interaksi dengan obat lain.</p></div>
+    </div>
+    <div class="disclaimer">
+      <b>⚠️ Penting:</b> Informasi di website ini bersifat edukasi umum dan <b>bukan pengganti</b> nasihat dokter atau apoteker. Dosis dan aturan pakai selalu ikuti resep dokter atau petunjuk pada kemasan. Segera periksakan diri jika keluhan tidak membaik atau muncul reaksi alergi.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand"><svg width="36" height="36"><use href="#logo"/></svg> SehatTepat</div>
+  <p>Pengingat minum obat gratis untuk keluarga Indonesia 💚</p>
+  <p style="opacity:.6;margin-top:6px">© 2026 SehatTepat · Data jadwal tersimpan hanya di perangkat Anda</p>
+</footer>
+
+<div class="toast" id="toast"><b id="toastT"></b><span id="toastM"></span></div>
+
+<script>
+const OBAT = [
+  {n:"Paracetamol",k:"Pereda Nyeri & Demam",i:"🌡️",c:"#fdf0f2",
+   kas:"Menurunkan demam dan meredakan nyeri ringan hingga sedang seperti sakit kepala, sakit gigi, dan nyeri otot.",
+   at:["Boleh sebelum atau sesudah makan","Umumnya 3–4x sehari, beri jarak minimal 4–6 jam","Ikuti dosis pada kemasan"],
+   w:"Jangan melebihi dosis harian maksimal; berbahaya bagi hati. Hindari bersamaan dengan alkohol.",tag:"demam nyeri sakit kepala"},
+  {n:"Ibuprofen",k:"Antiinflamasi (OAINS)",i:"🔥",c:"#fff5ec",
+   kas:"Meredakan nyeri, peradangan, dan demam. Sering dipakai untuk nyeri haid, sakit gigi, dan nyeri sendi.",
+   at:["Diminum SESUDAH makan","Biasanya 3x sehari sesuai anjuran","Minum dengan segelas air penuh"],
+   w:"Dapat mengiritasi lambung. Hati-hati pada penderita maag, gangguan ginjal, dan ibu hamil.",tag:"nyeri radang haid gigi demam"},
+  {n:"Amoxicillin",k:"Antibiotik",i:"🦠",c:"#eef7fd",
+   kas:"Membunuh bakteri penyebab infeksi seperti radang tenggorokan, infeksi telinga, dan infeksi saluran kemih.",
+   at:["Harus dengan resep dokter","Umumnya 3x sehari (tiap 8 jam)","WAJIB dihabiskan sesuai resep"],
+   w:"Tidak untuk flu/pilek karena virus. Hentikan dan hubungi dokter jika muncul ruam atau sesak napas.",tag:"infeksi bakteri antibiotik tenggorokan"},
+  {n:"Antasida",k:"Obat Maag",i:"🫃",c:"#e6f5f1",
+   kas:"Menetralkan asam lambung berlebih sehingga meredakan perih, kembung, dan rasa panas di ulu hati.",
+   at:["Diminum 1 jam sebelum makan atau 2 jam sesudah makan, atau saat gejala muncul","Tablet kunyah dikunyah dulu sebelum ditelan","Kocok dahulu jika berbentuk suspensi"],
+   w:"Beri jarak sekitar 2 jam dengan obat lain karena dapat mengganggu penyerapannya.",tag:"maag lambung perih kembung"},
+  {n:"Omeprazole",k:"Penurun Asam Lambung",i:"🛡️",c:"#f2effb",
+   kas:"Mengurangi produksi asam lambung untuk mengatasi GERD, tukak lambung, dan maag kronis.",
+   at:["Diminum SEBELUM makan (pagi hari, perut kosong)","Biasanya 1x sehari","Telan utuh, jangan dikunyah atau dibuka"],
+   w:"Penggunaan jangka panjang sebaiknya dalam pengawasan dokter.",tag:"maag gerd lambung asam"},
+  {n:"CTM (Klorfeniramin)",k:"Antihistamin / Antialergi",i:"🤧",c:"#fdf0f2",
+   kas:"Meredakan gejala alergi seperti gatal, bersin, pilek, mata berair, dan biduran.",
+   at:["Boleh sebelum atau sesudah makan","Umumnya 3–4x sehari sesuai kemasan","Lebih baik diminum malam karena menyebabkan kantuk"],
+   w:"Menyebabkan kantuk — jangan mengemudi atau mengoperasikan mesin setelah minum.",tag:"alergi gatal bersin pilek biduran"},
+  {n:"Cetirizine",k:"Antihistamin",i:"🌼",c:"#fff5ec",
+   kas:"Meredakan alergi (rinitis, gatal-gatal, biduran) dengan efek kantuk lebih ringan dibanding CTM.",
+   at:["Biasanya 1x sehari","Boleh dengan atau tanpa makanan","Baik diminum malam hari"],
+   w:"Masih bisa menimbulkan kantuk pada sebagian orang. Hindari alkohol.",tag:"alergi gatal bersin"},
+  {n:"Vitamin C",k:"Suplemen",i:"🍊",c:"#fff5ec",
+   kas:"Membantu menjaga daya tahan tubuh, antioksidan, serta membantu penyembuhan luka dan penyerapan zat besi.",
+   at:["Diminum SESUDAH makan","Umumnya 1x sehari","Tablet effervescent dilarutkan dalam air"],
+   w:"Dosis tinggi bisa mengiritasi lambung dan meningkatkan risiko batu ginjal.",tag:"vitamin imun daya tahan suplemen"},
+  {n:"Metformin",k:"Obat Diabetes",i:"🩸",c:"#eef7fd",
+   kas:"Mengontrol kadar gula darah pada penderita diabetes tipe 2 dengan membantu tubuh merespons insulin.",
+   at:["Harus dengan resep dokter","Diminum BERSAMA atau SESUDAH makan","1–3x sehari sesuai resep, di jam yang sama setiap hari"],
+   w:"Bisa menyebabkan mual atau diare di awal penggunaan. Jangan berhenti tanpa saran dokter.",tag:"diabetes gula darah"},
+  {n:"Amlodipine",k:"Obat Hipertensi",i:"❤️",c:"#fdf0f2",
+   kas:"Menurunkan tekanan darah tinggi dan mencegah nyeri dada (angina) dengan melebarkan pembuluh darah.",
+   at:["Harus dengan resep dokter","Biasanya 1x sehari di jam yang sama","Boleh sebelum atau sesudah makan"],
+   w:"Diminum rutin walau merasa sehat. Bisa menimbulkan bengkak di pergelangan kaki.",tag:"darah tinggi hipertensi jantung"},
+  {n:"Simvastatin",k:"Penurun Kolesterol",i:"🫀",c:"#f2effb",
+   kas:"Menurunkan kadar kolesterol jahat (LDL) dan trigliserida sehingga menurunkan risiko penyakit jantung dan stroke.",
+   at:["Harus dengan resep dokter","Diminum 1x sehari pada MALAM hari","Boleh sebelum atau sesudah makan"],
+   w:"Hindari jus grapefruit. Laporkan ke dokter jika ada nyeri otot yang tidak biasa.",tag:"kolesterol jantung"},
+  {n:"Oralit",k:"Cairan Elektrolit",i:"💧",c:"#e6f5f1",
+   kas:"Mengganti cairan dan elektrolit tubuh yang hilang akibat diare atau muntah untuk mencegah dehidrasi.",
+   at:["Larutkan 1 sachet dalam air matang sesuai takaran kemasan","Diminum sedikit-sedikit tapi sering","Berikan setiap kali habis buang air"],
+   w:"Larutan yang sudah dibuat sebaiknya habis dalam 24 jam. Segera ke dokter jika diare berdarah atau tidak membaik.",tag:"diare muntah dehidrasi"},
+  {n:"Loperamide",k:"Antidiare",i:"🚻",c:"#eef7fd",
+   kas:"Memperlambat gerakan usus sehingga mengurangi frekuensi buang air besar pada diare non-infeksi.",
+   at:["Diminum setelah buang air besar cair","Ikuti batas maksimal pada kemasan","Tetap minum oralit/cairan"],
+   w:"Tidak untuk anak kecil, diare berdarah, atau disertai demam tinggi.",tag:"diare mencret"},
+  {n:"Ambroxol",k:"Pengencer Dahak",i:"😮‍💨",c:"#f2effb",
+   kas:"Mengencerkan dahak kental sehingga lebih mudah dikeluarkan saat batuk berdahak.",
+   at:["Diminum SESUDAH makan","Umumnya 2–3x sehari","Perbanyak minum air putih"],
+   w:"Tidak untuk batuk kering. Konsultasikan jika batuk lebih dari 2 minggu.",tag:"batuk dahak"}
+];
+const CATS = ["Semua","Pereda Nyeri","Antibiotik","Maag","Alergi","Suplemen","Kronis","Pencernaan","Batuk"];
+const catMap = {"Pereda Nyeri":["Paracetamol","Ibuprofen"],"Antibiotik":["Amoxicillin"],"Maag":["Antasida","Omeprazole"],
+  "Alergi":["CTM (Klorfeniramin)","Cetirizine"],"Suplemen":["Vitamin C"],"Kronis":["Metformin","Amlodipine","Simvastatin"],
+  "Pencernaan":["Oralit","Loperamide","Antasida"],"Batuk":["Ambroxol"]};
+let activeCat="Semua";
+
+const $=s=>document.querySelector(s);
+function renderChips(){
+  $("#chips").innerHTML=CATS.map(c=>`<button class="chip ${c===activeCat?'active':''}" data-c="${c}">${c}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{activeCat=b.dataset.c;renderChips();renderDrugs();});
+}
+function renderDrugs(){
+  const q=$("#q").value.toLowerCase().trim();
+  const list=OBAT.filter(o=>(activeCat==="Semua"||catMap[activeCat].includes(o.n)) &&
+    (!q||(o.n+" "+o.k+" "+o.tag+" "+o.kas).toLowerCase().includes(q)));
+  $("#drugs").innerHTML=list.length?list.map(o=>`
+    <div class="drug">
+      <div class="drug-head"><div class="drug-ico" style="background:${o.c}">${o.i}</div>
+        <div><h3>${o.n}</h3><div class="cat">${o.k}</div></div></div>
+      <div class="label">Kasiat</div><p>${o.kas}</p>
+      <div class="label">Aturan Minum</div><ul>${o.at.map(a=>`<li>${a}</li>`).join("")}</ul>
+      <div class="warn">⚠️ ${o.w}</div>
+      <div class="add"><button onclick="quickAdd('${o.n}')">➕ Tambah ke Pengingat</button></div>
+    </div>`).join(""):`<div class="empty">Obat tidak ditemukan 😔 Coba kata kunci lain.</div>`;
+}
+$("#q").oninput=renderDrugs;
+$("#drugNames").innerHTML=OBAT.map(o=>`<option value="${o.n}">`).join("");
+
+function quickAdd(name){
+  $("#fName").value=name;
+  const o=OBAT.find(x=>x.n===name);
+  const txt=o.at.join(" ").toLowerCase();
+  if(txt.includes("sebelum makan"))$("#fMeal").value="Sebelum makan";
+  else if(txt.includes("malam"))$("#fMeal").value="Sebelum tidur";
+  else $("#fMeal").value="Sesudah makan";
+  const f=txt.match(/(\d)x sehari/); if(f)$("#fFreq").value=f[1];
+  document.getElementById("pengingat").scrollIntoView();
+  $("#fName").focus();
+}
+
+/* ===== Pengingat ===== */
+const KEY="sehattepat_rem";
+let rems=[]; let memoryOnly=false;
+function load(){try{rems=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){memoryOnly=true;rems=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rems))}catch(e){memoryOnly=true}}
+const today=()=>new Date().toDateString();
+const pad=n=>String(n).padStart(2,"0");
+
+$("#addBtn").onclick=()=>{
+  const name=$("#fName").value.trim();
+  if(!name){toast("Oops","Isi nama obat dulu ya 😊");return;}
+  const freq=+$("#fFreq").value, start=$("#fStart").value||"06:00", meal=$("#fMeal").value;
+  const [h,m]=start.split(":").map(Number); const gap=24/freq;
+  for(let i=0;i<freq;i++){
+    const hh=(h+Math.round(gap*i))%24;
+    rems.push({id:Date.now()+i+Math.random(),name,time:`${pad(hh)}:${pad(m)}`,meal,freq,doneOn:"",notified:""});
+  }
+  save();renderRems();$("#fName").value="";
+  toast("Tersimpan ✅",`${name} dijadwalkan ${freq}x sehari.`);
+  if("Notification" in window && Notification.permission==="default")Notification.requestPermission();
+};
+$("#clearBtn").onclick=()=>{if(rems.length&&confirmClear()){rems=[];save();renderRems();}};
+function confirmClear(){ // hindari dialog blocking: pakai klik dua kali
+  const b=$("#clearBtn");
+  if(b.dataset.sure){delete b.dataset.sure;b.textContent="Hapus semua jadwal";return true;}
+  b.dataset.sure=1;b.textContent="Klik sekali lagi untuk yakin";setTimeout(()=>{delete b.dataset.sure;b.textContent="Hapus semua jadwal"},3000);return false;
+}
+function toggle(id){const r=rems.find(x=>x.id==id);r.doneOn=r.doneOn===today()?"":today();save();renderRems();}
+function del(id){rems=rems.filter(x=>x.id!=id);save();renderRems();}
+
+function renderRems(){
+  const now=new Date(), cur=pad(now.getHours())+":"+pad(now.getMinutes());
+  const sorted=[...rems].sort((a,b)=>a.time.localeCompare(b.time));
+  const done=rems.filter(r=>r.doneOn===today()).length;
+  $("#progTxt").textContent=`${done}/${rems.length}`;
+  $("#progBar").style.width=rems.length?(done/rems.length*100)+"%":"0";
+  $("#remList").innerHTML=sorted.length?sorted.map(r=>{
+    const isDone=r.doneOn===today(); const due=!isDone&&r.time<=cur;
+    return `<div class="rem ${isDone?'done':''} ${due?'due':''}">
+      <div class="rtime">${r.time}</div>
+      <div class="rinfo"><div class="rname">${r.name}</div><div class="rmeta">${r.meal} · ${r.freq}x sehari${due?' · <b style="color:#d9667c">Waktunya minum!</b>':''}</div></div>
+      <button title="Tandai sudah diminum" onclick="toggle(${r.id})">${isDone?'↩️':'✔️'}</button>
+      <button title="Hapus" onclick="del(${r.id})">🗑️</button></div>`;
+  }).join(""):`<div class="empty">Belum ada jadwal. Tambahkan obat pertama Anda 💊</div>`;
+  if(memoryOnly)$("#remList").insertAdjacentHTML("beforeend",`<p class="note">Jadwal hanya tersimpan sementara di browser ini.</p>`);
+}
+
+function beep(){
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.35,0.7].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);
+      g.gain.setValueAtTime(.2,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.3);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.3);});
+  }catch(e){}
+}
+function toast(t,m){$("#toastT").textContent=t;$("#toastM").textContent=m;const el=$("#toast");el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),6000);}
+
+function tick(){
+  const now=new Date();
+  $("#clock").textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  $("#date").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const cur=pad(now.getHours())+":"+pad(now.getMinutes()); let changed=false;
+  rems.forEach(r=>{
+    const key=today()+r.time;
+    if(r.time===cur&&r.notified!==key&&r.doneOn!==today()){
+      r.notified=key;changed=true;beep();
+      toast("⏰ Waktunya minum obat!",`${r.name} — ${r.meal}`);
+      try{if("Notification" in window&&Notification.permission==="granted")new Notification("Waktunya minum obat 💊",{body:`${r.name} — ${r.meal}`});}catch(e){}
+    }
+  });
+  if(changed)save();
+  if(now.getSeconds()===0||changed)renderRems();
+}
+
+load();renderChips();renderDrugs();renderRems();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
