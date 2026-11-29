@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patuh Obat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ramah, cerah, menenangkan — seperti apoteker yang sabar mengingatkan.
+   IDEA: kantong plastik obat apotek + etiket aturan pakai yang ditempel di lemari.
+   PICTURE: apoteker berhijab memegang etiket, di samping jadwal minum hari ini.
+   COLOUR and TYPE: kuning cerah dominan, toska pendukung, koral aksen; Plus Jakarta Sans.
+   LAYOUT: header berlogo, band jadwal hari ini, form + daftar pengingat, katalog obat, tips, footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf5,#0c2629);--card:light-dark(#ffffff,#123438);--ink:light-dark(#18323a,#eafaf7);--mute:light-dark(#5a6f75,#a7c6c4);
+--sun:light-dark(#ffd23f,#f2c230);--sunInk:#2a2200;--teal:light-dark(#0aa89a,#2fd1c1);--tealSoft:light-dark(#d9f6f2,#174a4c);
+--coral:light-dark(#ff5d5d,#ff7b7b);--line:light-dark(#e6ece9,#24504f);--sh:0 6px 22px light-dark(rgba(20,60,60,.10),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:700}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{background:var(--teal);color:#fff}.btn.alt{background:var(--tealSoft);color:var(--ink)}.btn.sun{background:var(--sun);color:var(--sunInk)}
+header{position:sticky;top:0;z-index:20;background:var(--sun);color:var(--sunInk);box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.hd{display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand b{font-size:22px;font-weight:800;letter-spacing:-.01em}.brand small{display:block;font-size:13px;opacity:.75;font-weight:600}
+nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;font-weight:700;padding:10px 12px;border-radius:10px}nav a:hover{background:rgba(255,255,255,.55)}
+.apotek{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.hero{background:linear-gradient(180deg,var(--sun) 0 38%,var(--bg) 38%)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:stretch}
+.ill{background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.ill svg{width:min(260px,70%);height:auto}
+.bubble{background:var(--tealSoft);border-radius:18px;padding:10px 16px;font-weight:700}
+.ill h1{font-size:clamp(34px,4.5vw,50px);font-weight:800}
+.ill p{margin:0;color:var(--mute)}
+.today{background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:22px;display:flex;flex-direction:column;gap:14px}
+.todayTop{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ring{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--tealSoft) 0)}
+.ring span{width:74px;height:74px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:20px}
+.dose{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:2px solid var(--line);border-radius:16px}
+.dose time{font-size:24px;font-weight:800;white-space:nowrap}
+.dose .nm{font-weight:700}.dose .sub{font-size:14px;color:var(--mute)}
+.dose.done{border-color:var(--teal);background:var(--tealSoft)}.dose.miss{border-color:var(--coral)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--tealSoft);white-space:nowrap}
+.tag.miss{background:var(--coral);color:#fff}.tag.ok{background:var(--teal);color:#fff}
+.empty{padding:20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:22px}
+form{display:grid;gap:12px}
+label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.times{display:flex;flex-wrap:wrap;gap:8px}.times input{width:auto;flex:1 1 110px}
+.sch{display:grid;gap:10px}
+.si{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px;border-radius:16px;background:var(--bg);border:2px solid var(--line)}
+.si .acts{display:flex;gap:6px}
+.si .acts button{padding:0 12px}
+.del{background:transparent;color:var(--coral);border:2px solid var(--coral)}
+.week{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.week div{flex:1 1 36px;text-align:center;font-size:13px;color:var(--mute)}
+.week i{display:block;height:56px;border-radius:10px;background:var(--tealSoft);position:relative;overflow:hidden;margin-bottom:4px}
+.week i b{position:absolute;inset:auto 0 0 0;background:var(--teal)}
+.cat{background:var(--tealSoft)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}
+.chip{flex:none;background:var(--card);color:var(--ink);border:2px solid var(--line)}.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.search{display:flex;gap:10px;margin:16px 0 8px;flex-wrap:wrap}.search input{flex:1 1 260px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.drug{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh)}
+.drug h3{display:flex;align-items:center;gap:8px}
+.gol{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #111;display:inline-grid;place-items:center;font-size:10px;font-weight:800;color:#111}
+.gol.B{background:#2fbf4a}.gol.BT{background:#2f7ae5}.gol.K{background:#e53935;color:#111}.gol.P{background:#fff}
+.drug .kls{font-size:14px;color:var(--mute);font-weight:600}
+.drug dl{margin:0;display:grid;gap:6px;font-size:15px}.drug dt{font-weight:700;font-size:13px;color:var(--teal)}.drug dd{margin:0}
+.drug .more{display:none}.drug.open .more{display:grid;gap:6px}
+.drug .acts{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}.drug .acts button{flex:1 1 120px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:6px}.legend span{display:flex;align-items:center;gap:6px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.tip{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--sh)}.tip p{margin:6px 0 0;color:var(--mute)}
+.tip .n{width:40px;height:40px;border-radius:12px;background:var(--sun);color:var(--sunInk);display:grid;place-items:center;font-weight:800;margin-bottom:8px}
+footer{background:var(--teal);color:#fff}footer a{color:#fff}footer p{margin:6px 0;max-width:80ch}
+.toast{position:fixed;inset:auto 16px 16px auto;max-width:min(380px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-left:8px solid var(--coral);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px;z-index:50;display:none;gap:10px}
+.toast.on{display:grid;animation:pop .35s ease}
+.toast .acts{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes pop{from{transform:translateY(20px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.toast.on{animation:none}html{scroll-behavior:auto}}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.heroGrid,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav{width:100%;margin:0;justify-content:space-between}nav a{padding:8px 6px;font-size:14px}.apotek{display:none}.row{grid-template-columns:minmax(0,1fr)}.dose{grid-template-columns:60px minmax(0,1fr)}.dose .cta{grid-column:1/-1}.dose time{font-size:20px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="apoteker" viewBox="0 0 200 200">
+   <circle cx="100" cy="100" r="96" fill="#ffd23f"/>
+   <circle cx="100" cy="100" r="96" fill="none" stroke="#0aa89a" stroke-width="6"/>
+   <path d="M30 190c4-38 30-58 70-58s66 20 70 58z" fill="#ffffff" stroke="#cfe3e0" stroke-width="2"/>
+   <path d="M70 136l30 40 30-40-14-6-16 22-16-22z" fill="#0aa89a"/>
+   <path d="M86 134l14 20 14-20z" fill="#ff8fa3"/>
+   <path d="M100 30c-34 0-52 26-52 56 0 22 8 40 18 52l34 14 34-14c10-12 18-30 18-52 0-30-18-56-52-56z" fill="#0aa89a"/>
+   <path d="M100 30c-34 0-52 26-52 56 0 10 2 19 5 27 4-30 22-58 47-58s43 28 47 58c3-8 5-17 5-27 0-30-18-56-52-56z" fill="#088f83"/>
+   <ellipse cx="100" cy="94" rx="30" ry="35" fill="#f6c9a4"/>
+   <path d="M70 86c4-20 16-30 30-30s26 10 30 30c-8-10-18-14-30-14s-22 4-30 14z" fill="#0aa89a"/>
+   <circle cx="89" cy="96" r="3.6" fill="#2b2b2b"/><circle cx="111" cy="96" r="3.6" fill="#2b2b2b"/>
+   <path d="M90 110c6 6 14 6 20 0" stroke="#c0505a" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <circle cx="82" cy="106" r="4" fill="#ff9aa2" opacity=".55"/><circle cx="118" cy="106" r="4" fill="#ff9aa2" opacity=".55"/>
+   <rect x="128" y="150" width="22" height="22" rx="5" fill="#2fbf4a"/>
+   <path d="M136 154h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#fff"/>
+   <rect x="52" y="154" width="30" height="12" rx="6" fill="#ff5d5d"/><rect x="67" y="154" width="15" height="12" rx="6" fill="#fff" stroke="#ff5d5d" stroke-width="2"/>
+  </symbol>
+  <symbol id="apotek" viewBox="0 0 100 100">
+   <rect x="4" y="4" width="92" height="92" rx="24" fill="#0aa89a"/>
+   <path d="M38 16h24v22h22v24H62v22H38V62H16V38h22z" fill="#fff"/>
+   <path d="M30 56h40l-5 18a6 6 0 0 1-6 4H41a6 6 0 0 1-6-4z" fill="#ffd23f" stroke="#0aa89a" stroke-width="3"/>
+   <rect x="54" y="30" width="8" height="34" rx="4" transform="rotate(30 58 47)" fill="#ff5d5d" stroke="#0aa89a" stroke-width="2"/>
+  </symbol>
+ </defs>
+</svg>
+
+<header>
+ <div class="hd">
+  <a class="brand" href="#beranda"><svg width="52" height="52" aria-label="Logo apoteker"><use href="#apoteker"/></svg><span><b>Patuh Obat</b><small>Teman setia minum obat</small></span></a>
+  <nav aria-label="Menu utama"><a href="#beranda">Hari ini</a><a href="#pengingat">Pengingat</a><a href="#katalog">Info obat</a><a href="#tips">Tips</a></nav>
+  <span class="apotek"><svg width="40" height="40" aria-label="Logo apotek"><use href="#apotek"/></svg>Apotek<br>Davvan Farma</span>
+ </div>
+</header>
+
+<main>
+<section class="band hero" id="beranda">
+ <div class="wrap heroGrid">
+  <div class="ill">
+   <svg viewBox="0 0 200 200" role="img" aria-label="Apoteker perempuan berhijab"><use href="#apoteker"/></svg>
+   <div class="bubble" id="sapa">Halo! Sudah minum obat hari ini?</div>
+   <h1>Patuh Obat</h1>
+   <p>Pengingat jadwal minum obat dan info khasiat obat dari Apotek Davvan Farma, mengacu Formularium Nasional &amp; buku ISO.</p>
+   <button class="btn sun" id="notifBtn">Aktifkan notifikasi</button>
+  </div>
+  <div class="today">
+   <div class="todayTop">
+    <div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div>
+    <div><h2 id="tgl">Jadwal hari ini</h2><div class="note" id="ringTxt">0 dari 0 dosis diminum</div></div>
+   </div>
+   <div id="todayList" class="sch"></div>
+   <p class="note">Contoh jadwal sudah diisi agar Anda bisa mencoba. Hapus dan ganti dengan obat Anda sendiri.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pengingat">
+ <div class="wrap two">
+  <div class="card">
+   <h2 id="formTitle">Tambah pengingat</h2>
+   <form id="f" style="margin-top:14px">
+    <label>Nama obat<input id="fNama" list="dlObat" required placeholder="mis. Amlodipin 5 mg"></label>
+    <datalist id="dlObat"></datalist>
+    <div class="row">
+     <label>Dosis sekali minum<input id="fDosis" placeholder="mis. 1 tablet" required></label>
+     <label>Aturan pakai<select id="fAturan"><option>Sesudah makan</option><option>Sebelum makan</option><option>Bersama makan</option><option>Saat perut kosong</option><option>Sebelum tidur</option><option>Kapan saja</option></select></label>
+    </div>
+    <label>Frekuensi<select id="fFrek"><option value="1">1× sehari</option><option value="2">2× sehari (tiap 12 jam)</option><option value="3" selected>3× sehari (tiap 8 jam)</option><option value="4">4× sehari (tiap 6 jam)</option></select></label>
+    <div><span style="font-weight:700;font-size:14px">Jam minum</span><div class="times" id="fTimes" style="margin-top:6px"></div></div>
+    <div class="row">
+     <label>Mulai tanggal<input type="date" id="fMulai" required></label>
+     <label>Lama (hari, 0 = rutin)<input type="number" id="fHari" min="0" value="5"></label>
+    </div>
+    <label>Catatan<textarea id="fCat" rows="2" placeholder="mis. habiskan antibiotik walau sudah membaik"></textarea></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" id="fSubmit">Simpan pengingat</button><button class="btn alt" type="button" id="fBatal" hidden>Batal ubah</button></div>
+   </form>
+  </div>
+  <div class="card">
+   <h2>Daftar pengingat</h2>
+   <div class="sch" id="schList" style="margin-top:14px"></div>
+   <h3 style="margin-top:22px">Kepatuhan 7 hari terakhir</h3>
+   <div class="week" id="week"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band cat" id="katalog">
+ <div class="wrap">
+  <h2>Info khasiat obat</h2>
+  <p style="max-width:70ch;margin:8px 0 0">Ringkasan obat yang umum diresepkan di Indonesia: kelas terapi, sediaan, khasiat, aturan pakai, efek samping, dan perhatian. Disusun merujuk Formularium Nasional (Kemenkes RI) dan ISO Informasi Spesialite Obat Indonesia (IAI).</p>
+  <div class="legend"><span><i class="gol B"></i>Obat bebas</span><span><i class="gol BT"></i>Obat bebas terbatas</span><span><i class="gol K">K</i>Obat keras (dengan resep)</span><span><i class="gol P">+</i>Psikotropika / narkotika</span></div>
+  <div class="search"><input id="q" type="search" placeholder="Cari nama obat, khasiat, atau penyakit… (mis. demam, hipertensi)" aria-label="Cari obat"><span class="note" id="cnt" style="align-self:center"></span></div>
+  <div class="filters" id="chips" role="toolbar" aria-label="Kelas terapi"></div>
+  <div class="grid" id="drugs"></div>
+ </div>
+</section>
+
+<section class="band" id="tips">
+ <div class="wrap">
+  <h2>Tips patuh minum obat</h2>
+  <div class="tips">
+   <div class="tip"><div class="n">1</div><h3>Tepat waktu</h3><p>Minum pada jam yang sama setiap hari agar kadar obat dalam darah stabil. "3× sehari" berarti kira-kira tiap 8 jam.</p></div>
+   <div class="tip"><div class="n">2</div><h3>Habiskan antibiotik</h3><p>Lanjutkan sampai habis sesuai resep walau gejala sudah hilang, untuk mencegah kuman kebal (resistensi).</p></div>
+   <div class="tip"><div class="n">3</div><h3>Jika terlupa</h3><p>Segera minum saat ingat. Bila sudah dekat jadwal berikutnya, lewati saja — jangan menggandakan dosis.</p></div>
+   <div class="tip"><div class="n">4</div><h3>Simpan dengan benar</h3><p>Di tempat sejuk, kering, terhindar dari cahaya dan jangkauan anak. Cek tanggal kedaluwarsa.</p></div>
+   <div class="tip"><div class="n">5</div><h3>Tanya apoteker</h3><p>Sampaikan obat lain, jamu, atau suplemen yang Anda konsumsi, serta kondisi hamil/menyusui.</p></div>
+   <div class="tip"><div class="n">6</div><h3>Ingat DAGUSIBU</h3><p>Dapatkan, Gunakan, Simpan, dan Buang obat dengan benar — gerakan Ikatan Apoteker Indonesia.</p></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+  <svg width="64" height="64" aria-label="Logo apotek"><use href="#apotek"/></svg>
+  <div style="flex:1 1 300px">
+   <p><b>Patuh Obat</b> · persembahan <b>Apotek Davvan Farma</b></p>
+   <p>Rujukan: Formularium Nasional (Kepmenkes RI) dan ISO Informasi Spesialite Obat Indonesia (Ikatan Apoteker Indonesia). Ringkasan ini untuk edukasi, bukan pengganti resep. Dosis dan lama pengobatan selalu ikuti petunjuk dokter, apoteker, atau label kemasan, terutama untuk anak, ibu hamil/menyusui, dan lansia.</p>
+   <p>Data pengingat hanya tersimpan di peramban (browser) perangkat ini.</p>
+  </div>
+ </div>
+</footer>
+
+<div class="toast" id="toast" role="alert" aria-live="assertive">
+ <b id="tTitle">Waktunya minum obat</b><div id="tBody"></div>
+ <div class="acts"><button class="btn" id="tOk">Sudah diminum</button><button class="btn alt" id="tSnooze">Ingatkan 10 menit lagi</button></div>
+</div>
+
+<script>
+{
+const D=[
+// [nama, kelas, gol, sediaan, khasiat, aturan, efek samping, perhatian, kata kunci]
+["Parasetamol","Analgesik & antipiretik","B","Tablet 500 mg; sirup 120 mg/5 ml; drops; infus","Menurunkan demam dan meredakan nyeri ringan–sedang (sakit kepala, sakit gigi, nyeri otot, nyeri haid).","Sesudah makan atau kapan saja; beri jeda 4–6 jam antar-dosis.","Jarang pada dosis anjuran; ruam kulit. Dosis berlebih merusak hati.","Jangan melebihi dosis maksimal harian di label; hati-hati pada penyakit hati dan peminum alkohol; cek obat flu lain yang juga mengandung parasetamol.","demam panas pusing sakit kepala nyeri"],
+["Ibuprofen","Analgesik & antiinflamasi (AINS)","BT","Tablet 200 mg, 400 mg; suspensi 100 mg/5 ml","Meredakan nyeri, radang, dan demam: nyeri haid, sakit gigi, nyeri sendi/otot.","Sesudah makan dengan segelas air.","Nyeri ulu hati, mual, tukak/perdarahan lambung.","Hindari pada tukak lambung, gangguan ginjal, asma yang dipicu AINS, dan hamil trimester 3.","nyeri radang demam haid gigi"],
+["Asam mefenamat","Analgesik (AINS)","K","Kapsul/tablet 250 mg, 500 mg","Meredakan nyeri ringan–sedang: sakit gigi, nyeri haid, nyeri pascaoperasi.","Sesudah makan; umumnya maksimal 7 hari.","Gangguan lambung, diare, mengantuk, ruam.","Hindari pada tukak lambung, penyakit ginjal, asma, kehamilan.","nyeri gigi haid"],
+["Natrium diklofenak","Antiinflamasi (AINS)","K","Tablet salut enterik 25 mg, 50 mg","Mengurangi nyeri dan radang pada rematik, osteoartritis, nyeri pinggang, keseleo.","Sesudah makan; tablet ditelan utuh, jangan dikunyah.","Nyeri lambung, mual, pusing, kenaikan tekanan darah.","Hati-hati pada penyakit jantung, ginjal, tukak lambung, lansia.","rematik sendi radang pegal"],
+["Meloksikam","Antiinflamasi (AINS)","K","Tablet 7,5 mg, 15 mg","Meredakan nyeri dan radang pada osteoartritis dan artritis reumatoid.","Satu kali sehari sesudah makan.","Dispepsia, mual, edema, pusing.","Risiko perdarahan lambung dan kardiovaskular; hindari pada gagal ginjal berat.","sendi rematik osteoartritis"],
+["Tramadol","Analgesik opioid","P","Kapsul 50 mg; injeksi","Mengatasi nyeri sedang–berat.","Sesuai resep; dapat bersama atau tanpa makan.","Mual, pusing, mengantuk, konstipasi, berkeringat.","Berpotensi ketergantungan; jangan dengan alkohol/obat penenang; hindari mengemudi; obat dengan pengawasan ketat.","nyeri berat"],
+["Amoksisilin","Antibiotik (penisilin)","K","Kapsul/tablet 250 mg, 500 mg; sirup kering 125 mg/5 ml","Mengatasi infeksi bakteri: saluran napas, telinga, tenggorokan, saluran kemih, kulit, gigi.","Tiap 8 jam; dapat bersama atau tanpa makan. Habiskan sesuai resep.","Diare, mual, ruam kulit.","Jangan untuk yang alergi penisilin; hentikan dan ke dokter bila ruam berat/sesak.","infeksi radang tenggorokan antibiotik"],
+["Sefadroksil","Antibiotik (sefalosporin gen. 1)","K","Kapsul 500 mg; sirup kering 125 mg/5 ml","Infeksi saluran kemih, kulit dan jaringan lunak, faringitis/tonsilitis.","Tiap 12 jam; bersama makan bila mual. Habiskan.","Diare, mual, ruam.","Hati-hati pada alergi penisilin/sefalosporin dan gangguan ginjal.","infeksi kulit kemih antibiotik"],
+["Siprofloksasin","Antibiotik (kuinolon)","K","Tablet 250 mg, 500 mg","Infeksi saluran kemih, saluran cerna (tifoid, diare bakteri), dan infeksi tertentu lain.","Tiap 12 jam; minum 2 jam sebelum atau 6 jam sesudah antasida, susu, kalsium, atau zat besi.","Mual, diare, pusing, sensitif cahaya, nyeri/robek tendon (jarang).","Tidak untuk anak dan ibu hamil kecuali atas pertimbangan dokter; banyak minum air.","infeksi kemih tifus diare antibiotik"],
+["Azitromisin","Antibiotik (makrolida)","K","Tablet 250 mg, 500 mg; sirup kering","Infeksi saluran napas, kulit, dan infeksi menular seksual tertentu.","Satu kali sehari, biasanya 3–5 hari; tablet boleh bersama makan.","Diare, mual, nyeri perut.","Hati-hati pada gangguan hati dan gangguan irama jantung.","infeksi napas paru antibiotik"],
+["Kotrimoksazol","Antibiotik (sulfonamid + trimetoprim)","K","Tablet 480 mg, 960 mg; suspensi","Infeksi saluran kemih, saluran napas, diare bakteri, pencegahan infeksi oportunistik.","Tiap 12 jam sesudah makan; perbanyak minum air putih.","Mual, ruam kulit (bisa berat), gangguan darah.","Hentikan bila muncul ruam/lepuh; hindari pada bayi < 2 bulan, hamil tua, defisiensi G6PD.","infeksi kemih antibiotik"],
+["Metronidazol","Antibakteri & antiprotozoa","K","Tablet 250 mg, 500 mg; infus","Infeksi bakteri anaerob, amubiasis, giardiasis, trikomoniasis, infeksi gigi.","Sesudah makan; habiskan.","Rasa logam di mulut, mual, urin berwarna gelap.","Jangan minum alkohol selama dan 48 jam sesudah pengobatan.","diare amuba infeksi gigi keputihan"],
+["Doksisiklin","Antibiotik (tetrasiklin)","K","Kapsul 100 mg","Infeksi saluran napas, jerawat berat, leptospirosis, kolera, profilaksis malaria.","Sesudah makan dengan segelas penuh air, posisi tegak, jangan langsung berbaring.","Iritasi kerongkongan, mual, sensitif cahaya.","Tidak untuk ibu hamil dan anak < 8 tahun; jauhkan dari susu/antasida.","infeksi jerawat malaria antibiotik"],
+["Klindamisin","Antibiotik (linkosamid)","K","Kapsul 150 mg, 300 mg","Infeksi kulit, tulang, gigi, dan saluran napas oleh bakteri sensitif.","Dengan segelas air penuh; tiap 6–8 jam sesuai resep.","Diare; jarang diare berat (kolitis).","Segera ke dokter bila diare berat atau berdarah.","infeksi gigi kulit antibiotik"],
+["Asiklovir","Antivirus","K","Tablet 200 mg, 400 mg; krim 5%","Infeksi virus herpes simpleks dan herpes zoster (cacar ular), cacar air.","Sesuai resep, bisa 5× sehari; perbanyak minum.","Mual, sakit kepala, diare.","Sesuaikan dosis pada gangguan ginjal; mulai sedini mungkin.","herpes cacar"],
+["Flukonazol","Antijamur","K","Kapsul 50 mg, 150 mg","Kandidiasis vagina, mulut, kerongkongan, dan infeksi jamur sistemik.","Dapat bersama atau tanpa makan.","Mual, sakit kepala, nyeri perut.","Banyak interaksi obat; hati-hati pada gangguan hati.","jamur keputihan sariawan"],
+["Mikonazol","Antijamur topikal","BT","Krim 2%; bedak","Infeksi jamur kulit: panu, kurap, kutu air, kandidiasis kulit.","Oleskan tipis 2× sehari; lanjutkan 1–2 minggu setelah sembuh.","Iritasi atau rasa terbakar ringan.","Hanya untuk pemakaian luar; hindari mata.","panu kurap kutu air jamur"],
+["Nistatin","Antijamur","K","Suspensi oral 100.000 IU/ml; tablet vagina","Kandidiasis mulut (sariawan jamur/oral thrush) dan saluran cerna.","Teteskan, tahan di mulut sebelum ditelan; sesudah makan.","Mual, diare pada dosis besar.","Lanjutkan 48 jam setelah gejala hilang.","sariawan jamur bayi"],
+["Amlodipin","Antihipertensi (penghambat kanal kalsium)","K","Tablet 5 mg, 10 mg","Menurunkan tekanan darah tinggi dan mencegah angina (nyeri dada).","Satu kali sehari pada jam yang sama; bisa bersama atau tanpa makan.","Bengkak pergelangan kaki, sakit kepala, wajah kemerahan, pusing.","Jangan berhenti mendadak tanpa saran dokter; periksa tensi rutin.","hipertensi darah tinggi tensi jantung"],
+["Kaptopril","Antihipertensi (ACE inhibitor)","K","Tablet 12,5 mg, 25 mg, 50 mg","Hipertensi, gagal jantung, nefropati diabetik.","1 jam sebelum makan.","Batuk kering, pusing, gangguan pengecapan, kalium naik.","Tidak untuk ibu hamil; bengkak wajah/bibir segera ke IGD.","hipertensi darah tinggi gagal jantung"],
+["Lisinopril","Antihipertensi (ACE inhibitor)","K","Tablet 5 mg, 10 mg","Hipertensi, gagal jantung, pasca-infark miokard.","Satu kali sehari, jam yang sama.","Batuk kering, pusing, hiperkalemia.","Tidak untuk ibu hamil; pantau fungsi ginjal.","hipertensi darah tinggi"],
+["Kandesartan","Antihipertensi (ARB)","K","Tablet 8 mg, 16 mg","Hipertensi dan gagal jantung.","Satu kali sehari, dengan atau tanpa makan.","Pusing, hipotensi, kalium naik.","Tidak untuk ibu hamil; pantau ginjal dan kalium.","hipertensi darah tinggi"],
+["Bisoprolol","Penyekat beta","K","Tablet 2,5 mg, 5 mg","Hipertensi, angina, gagal jantung kronik stabil.","Pagi hari, satu kali sehari.","Lelah, tangan-kaki dingin, nadi lambat.","Jangan dihentikan mendadak; hati-hati pada asma.","hipertensi jantung berdebar"],
+["Furosemid","Diuretik kuat","K","Tablet 40 mg; injeksi","Mengurangi bengkak (edema) pada gagal jantung, ginjal, hati; hipertensi.","Pagi hari agar tidak sering berkemih di malam hari.","Sering berkemih, kalium rendah, pusing, dehidrasi.","Pantau elektrolit; perhatikan tanda lemas/kram.","bengkak edema sesak jantung"],
+["Hidroklorotiazid","Diuretik tiazid","K","Tablet 25 mg","Hipertensi dan edema ringan.","Pagi hari.","Kalium rendah, asam urat dan gula darah naik.","Hati-hati pada gout dan diabetes.","hipertensi bengkak"],
+["Spironolakton","Diuretik hemat kalium","K","Tablet 25 mg, 100 mg","Gagal jantung, edema karena sirosis, hiperaldosteronisme.","Bersama makan, pagi hari.","Kalium tinggi, pembesaran payudara.","Jangan bersama suplemen kalium tanpa saran dokter.","bengkak jantung hati"],
+["Isosorbid dinitrat","Antiangina (nitrat)","K","Tablet sublingual 5 mg; tablet 10 mg","Meredakan dan mencegah serangan nyeri dada (angina).","Sublingual: diletakkan di bawah lidah saat serangan, posisi duduk.","Sakit kepala, pusing, wajah merah, tekanan darah turun.","Jangan bersama sildenafil; bila nyeri tak reda ke IGD.","nyeri dada angina jantung"],
+["Asetosal (asam asetilsalisilat) 80 mg","Antiplatelet","K","Tablet 80 mg, 100 mg","Mencegah penggumpalan darah: pencegahan serangan jantung dan stroke ulang.","Satu kali sehari sesudah makan.","Nyeri lambung, mudah memar/perdarahan.","Tidak untuk anak (risiko sindrom Reye); informasikan sebelum cabut gigi/operasi.","jantung stroke pengencer darah"],
+["Klopidogrel","Antiplatelet","K","Tablet 75 mg","Mencegah serangan jantung dan stroke, pasca-pemasangan ring jantung.","Satu kali sehari, dengan atau tanpa makan.","Perdarahan, memar, diare.","Jangan berhenti tanpa izin dokter jantung; beri tahu dokter gigi.","jantung stroke ring pengencer darah"],
+["Simvastatin","Penurun kolesterol (statin)","K","Tablet 10 mg, 20 mg","Menurunkan kolesterol LDL dan trigliserida; mencegah penyakit jantung.","Malam hari.","Nyeri otot, gangguan lambung, enzim hati naik.","Hindari jus grapefruit; segera lapor bila nyeri otot hebat; tidak untuk hamil.","kolesterol lemak darah"],
+["Atorvastatin","Penurun kolesterol (statin)","K","Tablet 10 mg, 20 mg","Menurunkan kolesterol dan risiko kejadian kardiovaskular.","Satu kali sehari, jam berapa saja secara konsisten.","Nyeri otot, sakit kepala, diare.","Tidak untuk ibu hamil/menyusui; laporkan nyeri otot.","kolesterol lemak darah"],
+["Metformin","Antidiabetes (biguanid)","K","Tablet 500 mg, 850 mg","Menurunkan gula darah pada diabetes melitus tipe 2.","Bersama atau sesudah makan untuk mengurangi mual.","Mual, diare, perut kembung, rasa logam.","Hati-hati pada gangguan ginjal; dihentikan sementara sebelum pemeriksaan kontras.","diabetes kencing manis gula"],
+["Glimepirid","Antidiabetes (sulfonilurea)","K","Tablet 1 mg, 2 mg, 3 mg, 4 mg","Menurunkan gula darah diabetes tipe 2 dengan merangsang insulin.","Sesaat sebelum atau bersama sarapan; jangan lewatkan makan.","Hipoglikemia (gemetar, keringat dingin, lapar), berat badan naik.","Sediakan permen/gula saat bepergian.","diabetes kencing manis gula"],
+["Glibenklamid","Antidiabetes (sulfonilurea)","K","Tablet 5 mg","Diabetes tipe 2.","Sesaat sebelum makan pagi.","Hipoglikemia, mual.","Hati-hati pada lansia dan gangguan ginjal (risiko gula darah drop).","diabetes kencing manis gula"],
+["Akarbosa","Antidiabetes (penghambat alfa-glukosidase)","K","Tablet 50 mg, 100 mg","Menurunkan gula darah sesudah makan pada diabetes tipe 2.","Bersama suapan pertama makan.","Kembung, banyak gas, diare.","Bila hipoglikemia, atasi dengan glukosa (bukan gula pasir).","diabetes gula"],
+["Antasida DOEN","Antasida","B","Tablet kunyah; suspensi","Meredakan maag, perih ulu hati, kembung, asam lambung naik.","Tablet dikunyah; 1–2 jam sesudah makan dan sebelum tidur.","Konstipasi atau diare ringan.","Beri jeda 2 jam dengan obat lain (antibiotik, zat besi).","maag lambung perih kembung"],
+["Omeprazol","Penghambat pompa proton","K","Kapsul 20 mg; injeksi","Tukak lambung/duodenum, GERD (asam lambung naik), eradikasi H. pylori.","30–60 menit sebelum makan pagi; telan utuh.","Sakit kepala, diare, nyeri perut.","Penggunaan jangka panjang atas pengawasan dokter.","maag lambung gerd asam"],
+["Lansoprazol","Penghambat pompa proton","K","Kapsul 30 mg","Tukak lambung, GERD, sindrom Zollinger-Ellison.","Sebelum makan pagi.","Sakit kepala, diare.","Penggunaan lama atas saran dokter.","maag lambung gerd"],
+["Domperidon","Antiemetik","K","Tablet 10 mg; suspensi","Mual dan muntah, rasa penuh/kembung di perut.","15–30 menit sebelum makan; jangka pendek.","Mulut kering, sakit kepala.","Hati-hati pada gangguan irama jantung dan gangguan hati.","mual muntah kembung"],
+["Ondansetron","Antiemetik","K","Tablet 4 mg, 8 mg; injeksi","Mencegah mual-muntah akibat kemoterapi, radioterapi, dan pascaoperasi.","Sesuai resep, sebelum terapi.","Sakit kepala, konstipasi.","Hati-hati pada gangguan irama jantung.","mual muntah kemoterapi"],
+["Oralit","Rehidrasi oral","B","Serbuk 200 ml","Mengganti cairan dan elektrolit pada diare dan muntah, mencegah dehidrasi.","Larutkan 1 bungkus dalam 200 ml air matang; minum sedikit-sedikit tiap habis BAB.","Jarang.","Larutan dibuang setelah 24 jam; segera ke faskes bila lemas berat atau tidak buang air kecil.","diare mencret muntah dehidrasi"],
+["Zinc","Mineral (pendamping diare anak)","B","Tablet dispersibel 20 mg; sirup","Mempercepat penyembuhan dan mengurangi kekambuhan diare pada anak.","Diberikan 10 hari berturut-turut walau diare sudah berhenti, sesuai anjuran petugas.","Mual atau muntah ringan.","Tablet dilarutkan dalam sedikit air/ASI.","diare anak mencret"],
+["Loperamid","Antidiare","BT","Tablet 2 mg","Diare akut nonspesifik pada dewasa.","Sesudah BAB cair; jangan melebihi batas di label.","Konstipasi, kembung, pusing.","Tidak untuk anak kecil dan diare berdarah/berdemam tinggi.","diare mencret"],
+["Bisakodil","Laksatif stimulan","BT","Tablet salut 5 mg; supositoria","Sembelit dan pengosongan usus sebelum tindakan medis.","Malam sebelum tidur; jangan bersama susu/antasida.","Kram perut, diare.","Tidak untuk penggunaan rutin jangka panjang.","sembelit susah bab"],
+["Laktulosa","Laksatif osmotik","K","Sirup 3,3 g/5 ml","Sembelit kronis dan ensefalopati hepatik.","Pagi atau malam; boleh dicampur minuman.","Kembung, banyak gas.","Hasil biasanya muncul 1–2 hari.","sembelit susah bab hati"],
+["Salbutamol","Bronkodilator (agonis beta-2)","K","Tablet 2 mg, 4 mg; inhaler 100 mcg/dosis; nebul","Meredakan sesak pada asma dan PPOK.","Inhaler saat sesak; tablet sesuai resep.","Gemetar, jantung berdebar, sakit kepala.","Bila makin sering butuh inhaler, kontrol ke dokter.","asma sesak mengi"],
+["Aminofilin","Bronkodilator (xantin)","K","Tablet 200 mg; injeksi","Asma dan sesak napas karena penyempitan saluran napas.","Sesudah makan.","Mual, jantung berdebar, sulit tidur.","Rentang aman sempit; hati-hati interaksi dengan siprofloksasin dan eritromisin.","asma sesak"],
+["Ambroksol","Mukolitik","BT","Tablet 30 mg; sirup 15 mg/5 ml","Mengencerkan dahak pada batuk berdahak.","Sesudah makan; perbanyak minum air.","Mual, gangguan lambung ringan.","Konsultasi bila batuk > 2 minggu (curiga TB).","batuk dahak"],
+["Asetilsistein","Mukolitik","K","Kapsul 200 mg; sirup kering","Mengencerkan dahak kental pada bronkitis dan gangguan napas lain.","Sesudah makan.","Mual, muntah.","Hati-hati pada asma dan tukak lambung.","batuk dahak bronkitis"],
+["Gliseril guaiakolat","Ekspektoran","B","Tablet 100 mg; sirup","Membantu pengeluaran dahak pada batuk.","Sesudah makan; perbanyak minum air.","Mual, mengantuk ringan.","Batuk lama atau berdarah segera periksa.","batuk dahak"],
+["Setirizin","Antihistamin","BT","Tablet 10 mg; sirup","Alergi: bersin, pilek alergi, gatal, biduran (urtikaria).","Satu kali sehari, sebaiknya malam.","Mengantuk ringan, mulut kering.","Hati-hati saat mengemudi; sesuaikan dosis pada gangguan ginjal.","alergi gatal biduran pilek bersin"],
+["Loratadin","Antihistamin","K","Tablet 10 mg","Rinitis alergi dan urtikaria.","Satu kali sehari.","Sakit kepala, mulut kering; jarang mengantuk.","Hati-hati pada gangguan hati.","alergi gatal pilek"],
+["Klorfeniramin maleat (CTM)","Antihistamin","BT","Tablet 4 mg","Alergi, gatal, bersin, pilek alergi.","Sesudah makan; sering diminum malam.","Mengantuk kuat, mulut kering.","Jangan mengemudi atau mengoperasikan mesin; tidak untuk bayi baru lahir.","alergi gatal pilek bersin"],
+["Deksametason","Kortikosteroid","K","Tablet 0,5 mg; injeksi","Radang dan alergi berat, asma berat, penyakit autoimun, edema otak.","Sesudah makan pagi.","Lambung perih, gula darah naik, nafsu makan naik.","Penggunaan lama jangan dihentikan mendadak; tidak untuk dipakai sendiri tanpa resep.","radang alergi berat"],
+["Metilprednisolon","Kortikosteroid","K","Tablet 4 mg, 8 mg, 16 mg","Radang, alergi berat, asma, rematik, penyakit autoimun.","Pagi sesudah makan.","Gangguan lambung, gula darah naik, retensi cairan, sulit tidur.","Dosis diturunkan bertahap sesuai dokter; waspada infeksi.","radang alergi autoimun"],
+["Prednison","Kortikosteroid","K","Tablet 5 mg","Radang dan alergi, asma, sindrom nefrotik, penyakit autoimun.","Pagi sesudah makan.","Moon face, gula darah naik, tulang keropos (jangka panjang).","Jangan hentikan mendadak pada penggunaan lama.","radang alergi"],
+["Alopurinol","Antigout (penurun asam urat)","K","Tablet 100 mg, 300 mg","Menurunkan kadar asam urat pada gout kronis dan batu asam urat.","Sesudah makan; minum air putih minimal 2 liter sehari.","Ruam kulit, mual; serangan gout di awal terapi.","Hentikan dan ke dokter bila muncul ruam; tidak untuk serangan akut.","asam urat gout sendi"],
+["Kolkisin","Antigout","K","Tablet 0,5 mg","Meredakan serangan gout akut dan mencegah kambuh.","Sesuai resep, mulai sedini mungkin saat serangan.","Diare, mual, nyeri perut.","Hentikan bila diare; hati-hati pada gangguan ginjal/hati.","asam urat gout"],
+["Betahistin","Antivertigo","K","Tablet 6 mg, 24 mg","Vertigo (pusing berputar), penyakit Ménière, telinga berdenging.","Sesudah makan.","Gangguan lambung ringan, sakit kepala.","Hati-hati pada asma dan tukak lambung.","vertigo pusing berputar"],
+["Asam traneksamat","Antifibrinolitik","K","Kapsul/tablet 250 mg, 500 mg; injeksi","Mengurangi perdarahan: mimisan, haid berlebihan, pascacabut gigi/operasi.","Sesuai resep.","Mual, diare.","Hati-hati pada riwayat trombosis/penggumpalan darah.","perdarahan mimisan haid"],
+["Diazepam","Ansiolitik (benzodiazepin)","P","Tablet 2 mg, 5 mg; injeksi","Cemas, kejang, kekakuan otot, gejala putus alkohol.","Sesuai resep dokter.","Mengantuk, lemas, gangguan konsentrasi.","Psikotropika: dapat menyebabkan ketergantungan; jangan dengan alkohol; jangan berhenti mendadak.","cemas kejang tidur"],
+["OAT KDT (rifampisin, isoniazid, pirazinamid, etambutol)","Antituberkulosis","K","Tablet kombinasi dosis tetap","Pengobatan tuberkulosis (TBC) paru dan ekstra-paru.","Pagi saat perut kosong, setiap hari tanpa putus selama minimal 6 bulan.","Urin/keringat merah-oranye (normal), mual, kesemutan, nyeri sendi.","Kuning di mata/kulit segera lapor; jangan putus obat agar tidak resisten (TB-MDR).","tbc tb paru batuk lama"],
+["Albendazol","Antelmintik (obat cacing)","B","Tablet kunyah 400 mg; suspensi","Infeksi cacing gelang, cacing tambang, cacing cambuk, cacing kremi.","Dikunyah; dosis tunggal untuk cacingan, dapat diulang sesuai anjuran.","Nyeri perut, mual, sakit kepala.","Tidak untuk ibu hamil trimester pertama.","cacingan cacing"],
+["Pirantel pamoat","Antelmintik (obat cacing)","B","Tablet 125 mg; suspensi","Cacing kremi, gelang, dan tambang.","Dosis tunggal; dapat bersama makan.","Mual, sakit kepala ringan.","Seluruh anggota keluarga sebaiknya diobati bila cacing kremi.","cacingan cacing kremi"],
+["Tablet tambah darah (fero sulfat + asam folat)","Antianemia","B","Tablet","Mencegah dan mengatasi anemia defisiensi besi, terutama remaja putri dan ibu hamil.","Malam sebelum tidur atau perut kosong; bersama air jeruk lebih baik.","Mual, tinja hitam (normal), sembelit.","Jangan bersama teh, kopi, susu, atau antasida.","anemia kurang darah hamil"],
+["Asam folat","Vitamin","B","Tablet 1 mg, 400 mcg","Mencegah cacat tabung saraf janin dan mengatasi anemia megaloblastik.","Satu kali sehari; dianjurkan sejak sebelum hamil.","Jarang.","Ikuti anjuran bidan/dokter selama kehamilan.","hamil anemia"],
+["Kalsium laktat","Mineral","B","Tablet 500 mg","Suplemen kalsium untuk masa hamil, menyusui, pertumbuhan, dan pencegahan osteoporosis.","Sesudah makan.","Sembelit, kembung.","Beri jeda 2 jam dengan zat besi dan antibiotik kuinolon/tetrasiklin.","tulang hamil kalsium"],
+["Vitamin B kompleks","Vitamin","B","Tablet","Membantu metabolisme energi; defisiensi vitamin B.","Sesudah makan.","Urin kuning terang (normal).","Bukan pengganti makanan bergizi.","vitamin lelah"],
+["Vitamin C","Vitamin","B","Tablet 50 mg, 250 mg","Mencegah dan mengatasi kekurangan vitamin C (sariawan, gusi berdarah).","Sesudah makan.","Gangguan lambung pada dosis tinggi.","Dosis tinggi berlebihan berisiko batu ginjal.","vitamin sariawan daya tahan"]
+];
+const GOL={B:"Obat bebas",BT:"Obat bebas terbatas",K:"Obat keras",P:"Psikotropika/narkotika"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const KEY="patuhObat.v1";
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){st=null}
+if(!st){const t=dkey(new Date());st={sch:[
+ {id:"s1",nama:"Amlodipin 5 mg",dosis:"1 tablet",aturan:"Kapan saja",times:["07:00"],mulai:t,hari:0,cat:"Obat darah tinggi, minum rutin."},
+ {id:"s2",nama:"Metformin 500 mg",dosis:"1 tablet",aturan:"Sesudah makan",times:["07:30","19:30"],mulai:t,hari:0,cat:""},
+ {id:"s3",nama:"Amoksisilin 500 mg",dosis:"1 kapsul",aturan:"Sesudah makan",times:["06:00","14:00","22:00"],mulai:t,hari:5,cat:"Habiskan walau sudah membaik."}],log:{},notified:{}}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const active=(s,d)=>{const a=new Date(s.mulai+"T00:00");const x=new Date(dkey(d)+"T00:00");if(x<a)return false;if(!+s.hari)return true;return (x-a)/864e5<+s.hari};
+const dosesOn=d=>{const k=dkey(d);const out=[];st.sch.forEach(s=>{if(active(s,d))s.times.forEach(t=>out.push({s,t,id:s.id+"@"+t,done:!!(st.log[k]||{})[s.id+"@"+t]}))});return out.sort((a,b)=>a.t.localeCompare(b.t))};
+const HARI=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+function renderToday(){
+ const now=new Date(),k=dkey(now),cur=hm(now),list=dosesOn(now);
+ $("tgl").textContent=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][now.getDay()]+", "+now.getDate()+" "+BLN[now.getMonth()];
+ const done=list.filter(x=>x.done).length,p=list.length?Math.round(done/list.length*100):0;
+ $("ring").style.setProperty("--p",p);$("pct").textContent=p+"%";
+ $("ringTxt").textContent=done+" dari "+list.length+" dosis diminum";
+ const next=list.find(x=>!x.done&&x.t>=cur);
+ $("sapa").textContent=!list.length?"Belum ada jadwal. Yuk tambah pengingat!":done===list.length?"Hebat! Semua obat hari ini sudah diminum.":next?"Berikutnya: "+next.s.nama+" pukul "+next.t:"Ada dosis yang terlewat, cek jadwalnya ya.";
+ $("todayList").innerHTML=list.length?list.map(x=>{
+  const late=!x.done&&minDiff(x.t,cur)>60;
+  return `<div class="dose ${x.done?"done":late?"miss":""}"><time>${esc(x.t)}</time><div><div class="nm">${esc(x.s.nama)}</div><div class="sub">${esc(x.s.dosis)} · ${esc(x.s.aturan)} ${x.done?'<span class="tag ok">Sudah</span>':late?'<span class="tag miss">Terlewat</span>':''}</div></div><button class="btn ${x.done?"alt":""} cta" data-tg="${esc(x.id)}" aria-pressed="${x.done}">${x.done?"Batalkan":"Sudah minum"}</button></div>`}).join(""):'<div class="empty">Belum ada obat terjadwal hari ini.</div>';
+}
+const minDiff=(a,b)=>{const[x,y]=a.split(":").map(Number),[u,v]=b.split(":").map(Number);return (u*60+v)-(x*60+y)};
+function toggle(id,k=dkey(new Date())){st.log[k]=st.log[k]||{};if(st.log[k][id])delete st.log[k][id];else st.log[k][id]=Date.now();save();renderAll()}
+
+function renderSch(){
+ $("schList").innerHTML=st.sch.length?st.sch.map(s=>`<div class="si"><div><b>${esc(s.nama)}</b><div class="note">${esc(s.dosis)} · ${esc(s.aturan)} · ${s.times.map(esc).join(", ")}<br>${+s.hari?esc(s.hari)+" hari mulai "+esc(s.mulai):"Rutin setiap hari"}${s.cat?" · "+esc(s.cat):""}</div></div><div class="acts"><button class="btn alt" data-ed="${esc(s.id)}">Ubah</button><button class="del" data-del="${esc(s.id)}" aria-label="Hapus ${esc(s.nama)}">Hapus</button></div></div>`).join(""):'<div class="empty">Belum ada pengingat. Isi formulir untuk menambahkan.</div>';
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const l=dosesOn(d);const p=l.length?l.filter(x=>x.done).length/l.length*100:0;days.push(`<div><i title="${Math.round(p)}%"><b style="height:${p}%"></b></i>${HARI[d.getDay()]}<br>${l.length?Math.round(p)+"%":"–"}</div>`)}
+ $("week").innerHTML=days.join("");
+}
+function renderAll(){renderToday();renderSch()}
+
+/* form */
+const DEF={1:["07:00"],2:["07:00","19:00"],3:["06:00","14:00","22:00"],4:["06:00","12:00","18:00","24:00"]};
+function setTimes(arr){$("fTimes").innerHTML=arr.map((t,i)=>`<input type="time" required value="${esc(t==="24:00"?"00:00":t)}" aria-label="Jam ke-${i+1}">`).join("")}
+let editId=null;
+function resetForm(){editId=null;$("f").reset();$("fMulai").value=dkey(new Date());$("fFrek").value="3";setTimes(DEF[3]);$("formTitle").textContent="Tambah pengingat";$("fSubmit").textContent="Simpan pengingat";$("fBatal").hidden=true}
+$("fFrek").addEventListener("change",e=>setTimes(DEF[e.target.value]));
+$("f").addEventListener("submit",e=>{e.preventDefault();
+ const times=[...$("fTimes").querySelectorAll("input")].map(i=>i.value).filter(Boolean).sort();
+ const o={id:editId||"s"+Date.now(),nama:$("fNama").value.trim(),dosis:$("fDosis").value.trim(),aturan:$("fAturan").value,times,mulai:$("fMulai").value,hari:+$("fHari").value||0,cat:$("fCat").value.trim()};
+ if(editId)st.sch=st.sch.map(s=>s.id===editId?o:s);else st.sch.push(o);
+ save();resetForm();renderAll();flash("Pengingat "+o.nama+" disimpan.");
+});
+$("fBatal").addEventListener("click",resetForm);
+$("schList").addEventListener("click",e=>{const d=e.target.closest("[data-del]"),ed=e.target.closest("[data-ed]");
+ if(d){const s=st.sch.find(x=>x.id===d.dataset.del);if(d.dataset.sure){st.sch=st.sch.filter(x=>x.id!==s.id);save();renderAll();flash("Pengingat dihapus.")}else{d.dataset.sure=1;d.textContent="Yakin?";setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent="Hapus"}},3000)}}
+ if(ed){const s=st.sch.find(x=>x.id===ed.dataset.ed);editId=s.id;$("fNama").value=s.nama;$("fDosis").value=s.dosis;$("fAturan").value=s.aturan;$("fFrek").value=String(Math.min(4,s.times.length));setTimes(s.times);$("fMulai").value=s.mulai;$("fHari").value=s.hari;$("fCat").value=s.cat;$("formTitle").textContent="Ubah pengingat";$("fSubmit").textContent="Simpan perubahan";$("fBatal").hidden=false;$("pengingat").scrollIntoView()}
+});
+$("todayList").addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(b)toggle(b.dataset.tg)});
+
+/* katalog */
+$("dlObat").innerHTML=D.map(d=>`<option value="${esc(d[0])}">`).join("");
+const kelasOf=k=>k.split(" (")[0];
+const cats=["Semua",...new Set(D.map(d=>kelasOf(d[1])))];
+let cat="Semua";
+$("chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;$("chips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderDrugs()});
+$("q").addEventListener("input",renderDrugs);
+function renderDrugs(){
+ const q=$("q").value.toLowerCase().trim();
+ const r=D.filter(d=>(cat==="Semua"||kelasOf(d[1])===cat)&&(!q||d.join(" ").toLowerCase().includes(q)));
+ $("cnt").textContent=r.length+" obat";
+ $("drugs").innerHTML=r.length?r.map(d=>`<article class="drug"><h3><i class="gol ${d[2]}" title="${GOL[d[2]]}">${d[2]==="K"?"K":d[2]==="P"?"+":""}</i>${esc(d[0])}</h3><div class="kls">${esc(d[1])} · ${GOL[d[2]]}</div><dl><dt>Khasiat / indikasi</dt><dd>${esc(d[4])}</dd><dt>Aturan pakai</dt><dd>${esc(d[5])}</dd><div class="more"><dt>Sediaan</dt><dd>${esc(d[3])}</dd><dt>Efek samping</dt><dd>${esc(d[6])}</dd><dt>Perhatian</dt><dd>${esc(d[7])}</dd></div></dl><div class="acts"><button class="btn alt" data-more>Selengkapnya</button><button class="btn" data-add="${esc(d[0])}">Buat pengingat</button></div></article>`).join(""):'<div class="empty">Obat tidak ditemukan. Coba kata lain.</div>';
+}
+$("drugs").addEventListener("click",e=>{const m=e.target.closest("[data-more]"),a=e.target.closest("[data-add]");
+ if(m){const c=m.closest(".drug");c.classList.toggle("open");m.textContent=c.classList.contains("open")?"Ringkas":"Selengkapnya"}
+ if(a){const d=D.find(x=>x[0]===a.dataset.add);resetForm();$("fNama").value=d[0];const r=d[5].toLowerCase();$("fAturan").value=r.includes("sebelum tidur")||r.includes("malam")?"Sebelum tidur":r.includes("sebelum makan")?"Sebelum makan":r.includes("perut kosong")?"Saat perut kosong":r.includes("bersama")?"Bersama makan":r.includes("sesudah makan")?"Sesudah makan":"Kapan saja";$("pengingat").scrollIntoView();$("fDosis").focus()}
+});
+
+/* notifikasi */
+let audio;
+function beep(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.2,audio.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+t+.3);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.3)})}catch(e){}}
+$("notifBtn").addEventListener("click",async()=>{beep();let ok=false;try{if("Notification"in window){ok=(await Notification.requestPermission())==="granted"}}catch(e){}
+ $("notifBtn").textContent=ok?"Notifikasi aktif":"Pengingat aktif di halaman ini";flash(ok?"Notifikasi perangkat aktif. Biarkan halaman ini tetap terbuka.":"Pengingat akan muncul dan berbunyi di halaman ini selama halaman terbuka.")});
+let curAlert=null;
+function showAlert(x){curAlert=x;$("tTitle").textContent="Waktunya minum obat · "+x.t;$("tBody").textContent=x.s.nama+" — "+x.s.dosis+" ("+x.s.aturan+")";$("tOk").hidden=false;$("tSnooze").hidden=false;$("toast").classList.add("on");beep();
+ try{if(window.Notification&&Notification.permission==="granted")new Notification("Patuh Obat: "+x.s.nama,{body:x.s.dosis+" · "+x.s.aturan})}catch(e){}}
+function flash(msg){curAlert=null;$("tTitle").textContent="Patuh Obat";$("tBody").textContent=msg;$("tOk").hidden=true;$("tSnooze").hidden=true;$("toast").classList.add("on");clearTimeout(flash.t);flash.t=setTimeout(()=>{if(!curAlert)$("toast").classList.remove("on")},3500)}
+$("tOk").addEventListener("click",()=>{if(curAlert){const k=dkey(new Date());st.log[k]=st.log[k]||{};st.log[k][curAlert.id]=Date.now();save();renderAll()}curAlert=null;$("toast").classList.remove("on")});
+let snoozes=[];
+$("tSnooze").addEventListener("click",()=>{if(curAlert)snoozes.push({x:curAlert,at:Date.now()+6e5});curAlert=null;$("toast").classList.remove("on")});
+function tick(){const now=new Date(),k=dkey(now),cur=hm(now);st.notified[k]=st.notified[k]||{};
+ dosesOn(now).forEach(x=>{if(!x.done&&x.t===cur&&!st.notified[k][x.id]){st.notified[k][x.id]=1;save();showAlert(x)}});
+ snoozes=snoozes.filter(s=>{if(Date.now()>=s.at){showAlert(s.x);return false}return true});
+ for(const d in st.notified)if(d<dkey(new Date(Date.now()-864e5*2)))delete st.notified[d];
+ renderToday()}
+const timer=setInterval(tick,15000);
+resetForm();renderAll();renderDrugs();
+}
+</script>
+</body>
+</html>
